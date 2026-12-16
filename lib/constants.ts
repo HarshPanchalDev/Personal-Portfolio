@@ -7,6 +7,17 @@ export const PROFILE = {
   firstName: "Harsh",
   title: "Full Stack Developer",
   roles: ["Full-Stack Developer", "MERN Stack Developer", "Frontend Developer", "Web Developer"],
+  /** Short tags that cycle in the badge under the portrait. */
+  badges: [
+    "MERN Stack Developer",
+    "React.js Developer",
+    "Full Stack Developer",
+    "JavaScript Developer",
+    "Node.js Developer",
+    "AI Enthusiast",
+    "UI/UX Explorer",
+    "Python Developer",
+  ],
   location: "Bhopal, Madhya Pradesh, India",
   hometown: "Bina, Madhya Pradesh",
   email: "harshpanchal031@gmail.com",

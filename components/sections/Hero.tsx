@@ -146,7 +146,10 @@ export function Hero() {
                 >
                   <span className="font-medium">{PROFILE.title}</span>
                   <span aria-hidden className="h-3.5 w-px bg-border-strong" />
-                  <span className="font-mono text-xs text-accent">MERN</span>
+                  <span className="sr-only">{PROFILE.badges.join(", ")}</span>
+                  <span className="font-mono text-xs text-accent">
+                    <RotatingRole roles={PROFILE.badges} interval={2200} />
+                  </span>
                 </figcaption>
               </figure>
             </TiltCard>
