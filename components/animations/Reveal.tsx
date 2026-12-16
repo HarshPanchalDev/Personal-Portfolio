@@ -11,6 +11,8 @@ interface RevealProps {
   /** Animate direct children marked with data-reveal-item one after another. */
   stagger?: number;
   y?: number;
+  /** Optional 3D flip-up entrance: starting rotateX in degrees. */
+  rotateX?: number;
   delay?: number;
   as?: "div" | "ul" | "ol" | "section" | "article";
 }
@@ -20,7 +22,7 @@ interface RevealProps {
  * Content is server-rendered visible (no-JS and SEO safe); the hidden start
  * state is only applied on the client to elements that are still off-screen.
  */
-export function Reveal({ children, className, stagger, y = 28, delay = 0, as: Tag = "div" }: RevealProps) {
+export function Reveal({ children, className, stagger, y = 28, rotateX = 0, delay = 0, as: Tag = "div" }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -37,10 +39,13 @@ export function Reveal({ children, className, stagger, y = 28, delay = 0, as: Ta
     const ctx = gsap.context(() => {
       gsap.fromTo(
         targets,
-        { autoAlpha: 0, y },
+        rotateX
+          ? { autoAlpha: 0, y, rotateX, transformPerspective: 900, transformOrigin: "50% 100%" }
+          : { autoAlpha: 0, y },
         {
           autoAlpha: 1,
           y: 0,
+          ...(rotateX ? { rotateX: 0 } : {}),
           duration: 0.9,
           delay,
           ease: "power3.out",
@@ -52,7 +57,7 @@ export function Reveal({ children, className, stagger, y = 28, delay = 0, as: Ta
     }, el);
 
     return () => ctx.revert();
-  }, [stagger, y, delay]);
+  }, [stagger, y, rotateX, delay]);
 
   return (
     <Tag ref={ref as never} className={cn(className)}>

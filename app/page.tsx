@@ -22,8 +22,8 @@ export default function HomePage() {
         <About />
         <Education />
         <Skills />
-        <Projects />
         <Experience />
+        <Projects />
         <GitHub>
           <Suspense fallback={<GitHubSkeleton />}>
             <GitHubContent />

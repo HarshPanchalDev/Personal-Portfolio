@@ -54,7 +54,7 @@ export function Skills() {
           </Reveal>
         </div>
 
-        <Reveal stagger={0.07} className="mt-14 grid gap-4 md:grid-cols-2 lg:mt-16 lg:grid-cols-6">
+        <Reveal stagger={0.09} y={60} rotateX={-35} className="mt-14 grid gap-4 md:grid-cols-2 lg:mt-16 lg:grid-cols-6">
           {skillGroups.map((group, i) => (
             <SkillCard key={group.id} group={group} index={i} className={SPANS[i]} />
           ))}

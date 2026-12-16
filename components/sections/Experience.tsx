@@ -23,7 +23,7 @@ export function Experience() {
       <div className="container-page">
         <SectionHeading
           id="experience-title"
-          index="05"
+          index="04"
           eyebrow="Experience"
           title={
             <>

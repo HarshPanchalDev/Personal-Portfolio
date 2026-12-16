@@ -25,14 +25,14 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "database",
     title: "Database",
-    description: "Document modelling and persistence.",
-    skills: ["MongoDB"],
+    description: "Document and relational data modelling and persistence.",
+    skills: ["MongoDB", "MySQL"],
   },
   {
     id: "languages",
     title: "Languages",
     description: "General-purpose programming beyond the web.",
-    skills: ["JavaScript", "Java", "Python"],
+    skills: ["JavaScript", "Java", "Python", "PHP"],
   },
   {
     id: "tools",

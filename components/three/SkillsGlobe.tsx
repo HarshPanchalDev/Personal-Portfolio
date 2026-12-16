@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Float, MeshDistortMaterial, OrbitControls } from "@react-three/drei";
 import { Vector3, type Camera, type Group } from "three";
 import { TechIcon } from "@/components/ui/TechIcon";
 
@@ -32,22 +32,79 @@ function FrameHook({ onFrame }: { onFrame: (state: FrameState) => void }) {
   return null;
 }
 
-function Core({ color }: { color: string }) {
-  const ref = useRef<Group>(null);
+/** A tilted orbit ring with a small "satellite" travelling along it. */
+function Orbit({ color, radius, tilt, speed }: { color: string; radius: number; tilt: [number, number, number]; speed: number }) {
+  const sat = useRef<Group>(null);
   useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y -= delta * 0.15;
+    if (sat.current) sat.current.rotation.z += delta * speed;
   });
   return (
-    <group ref={ref}>
+    <group rotation={tilt}>
       <mesh>
-        <sphereGeometry args={[RADIUS * 0.92, 24, 16]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.07} />
+        <torusGeometry args={[radius, 0.012, 8, 128]} />
+        <meshBasicMaterial color={color} transparent opacity={0.35} />
       </mesh>
-      <mesh>
-        <icosahedronGeometry args={[0.9, 1]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.45} />
-      </mesh>
+      <group ref={sat}>
+        <mesh position={[radius, 0, 0]}>
+          <sphereGeometry args={[0.07, 16, 16]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} />
+        </mesh>
+      </group>
     </group>
+  );
+}
+
+/** Central 3D model: a glossy morphing crystal, wire cage and orbiting rings. */
+function Core({ color }: { color: string }) {
+  const ref = useRef<Group>(null);
+  const crystal = useRef<Group>(null);
+  useFrame((state, delta) => {
+    if (ref.current) ref.current.rotation.y -= delta * 0.15;
+    if (crystal.current) {
+      crystal.current.rotation.x += delta * 0.25;
+      crystal.current.rotation.y += delta * 0.35;
+      // Gentle "breathing" pulse.
+      const s = 1 + Math.sin(state.clock.elapsedTime * 1.6) * 0.04;
+      crystal.current.scale.setScalar(s);
+    }
+  });
+  return (
+    <>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 5, 6]} intensity={1.6} />
+      <pointLight position={[-3, -2, 3]} intensity={18} color={color} />
+
+      <group ref={ref}>
+        <mesh>
+          <sphereGeometry args={[RADIUS * 0.92, 24, 16]} />
+          <meshBasicMaterial color={color} wireframe transparent opacity={0.06} />
+        </mesh>
+        <Orbit color={color} radius={1.55} tilt={[Math.PI / 2.4, 0, 0]} speed={0.9} />
+        <Orbit color={color} radius={1.85} tilt={[Math.PI / 3, Math.PI / 4, 0]} speed={-0.6} />
+        <Orbit color={color} radius={1.3} tilt={[-Math.PI / 3, -Math.PI / 5, 0]} speed={1.3} />
+      </group>
+
+      <Float speed={2} rotationIntensity={0.6} floatIntensity={0.8}>
+        <group ref={crystal}>
+          <mesh>
+            <icosahedronGeometry args={[0.85, 4]} />
+            <MeshDistortMaterial
+              color={color}
+              emissive={color}
+              emissiveIntensity={0.25}
+              metalness={0.6}
+              roughness={0.15}
+              distort={0.35}
+              speed={2}
+            />
+          </mesh>
+          <mesh scale={1.22}>
+            <icosahedronGeometry args={[0.85, 1]} />
+            <meshBasicMaterial color={color} wireframe transparent opacity={0.4} />
+          </mesh>
+        </group>
+      </Float>
+    </>
   );
 }
 
